@@ -7,6 +7,7 @@ File formats follow Minecraft 26.3's own data (flat features, `condition`/`modif
 
 Usage: build_content.py <output dir>   (writes <output dir>/vastores and <output dir>/vastdepths)
 """
+import shapes3d
 import json
 import shutil
 import struct
@@ -331,6 +332,9 @@ def vastores(out):
     # The hammer crushes a raw ore into two dusts and flattens an ingot into a plate; it isn't used up.
     m.item("ore_hammer", "minecraft:stick", art.hammer(), "Ore Hammer", "Martelo de Minério", handheld=True,
            max_stack_size=1, crafting_remainder=hammer)
+    # A real hammer in the hand; the inventory keeps the sprite.
+    shapes3d.add_shape(m.files, "vastores", "ore_hammer", shapes3d.hammer_texture((0x8A, 0x5A, 0x32), (0xB8, 0xBE, 0xC4)),
+                       shapes3d.hammer_elements(), pose="tool")
     m.recipe("ore_hammer", {"type": "minecraft:crafting_shaped", "key": {"I": "minecraft:iron_ingot", "S": "minecraft:stick"},
                             "pattern": [" II", " SI", "S  "], "result": {"id": hammer}})
     stone = tag_match("minecraft:stone_ore_replaceables")
@@ -356,6 +360,10 @@ def vastores(out):
 
     for mat, colour, gen, en, pt in GEMS:
         m.item(mat, "minecraft:diamond", art.item("gem", mat, colour), en, pt)
+        # A cut stone in the hand: ruby round, sapphire square, peridot a crystal.
+        rgb = ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255)
+        cut = {"ruby": "round", "sapphire": "square"}.get(mat, "shard")
+        shapes3d.add_shape(m.files, "vastores", mat, shapes3d.gem_texture(rgb), shapes3d.gem_elements(cut))
         m.block(f"{mat}_block", "minecraft:diamond_block", art.storage(mat, colour), f"Block of {en}", f"Bloco de {pt}")
         m.tag("item", f"c:gems/{mat}", m.id(mat))
         m.tag("block", "minecraft:beacon_base_blocks", m.id(f"{mat}_block"))
